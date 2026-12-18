@@ -69,11 +69,30 @@ const PUSH_ONBOARDING_PREFIX = "blyppo.push-onboarding."
 /** True once this device has answered the notification offer for this account. */
 function pushOnboardingSeen(key: string): boolean {
   try {
-    return localStorage.getItem(key) === "1"
+    return localStorage.getItem(key) === "1" || sessionStorage.getItem(key) === "1"
   } catch {
-    // Storage blocked: never trap the user on a screen that cannot be dismissed
+    // Storage fully blocked: never trap the user on a screen that cannot be dismissed
     return true
   }
+}
+
+function markPushOnboardingSeen(key: string): void {
+  try {
+    localStorage.setItem(key, "1")
+  } catch {
+    // localStorage blocked: remember for this session so it does not loop on every render
+  }
+  try {
+    sessionStorage.setItem(key, "1")
+  } catch {
+    // no storage at all
+  }
+}
+
+/** Only prompt when the browser can still ask; a prior choice means "don't nag". */
+function notificationsAlreadyDecided(): boolean {
+  if (typeof Notification === "undefined") return true
+  return Notification.permission !== "default"
 }
 
 function AppContent() {
@@ -127,17 +146,17 @@ function AppContent() {
     return <CompleteProfile onComplete={refreshUser} />
   }
 
-  // Notifications belong to this device: offer them once, after the first sign-in here.
+  // Notifications belong to this device: offer once. Skip if already answered/decided.
   const pushOnboardingKey = `${PUSH_ONBOARDING_PREFIX}${user.id}`
-  if (!pushOnboardingClosed && !pushOnboardingSeen(pushOnboardingKey)) {
+  if (
+    !pushOnboardingClosed &&
+    !pushOnboardingSeen(pushOnboardingKey) &&
+    !notificationsAlreadyDecided()
+  ) {
     return (
       <NotificationsOnboarding
         onDone={() => {
-          try {
-            localStorage.setItem(pushOnboardingKey, "1")
-          } catch {
-            // Storage blocked: the offer comes back next visit, nothing is lost
-          }
+          markPushOnboardingSeen(pushOnboardingKey)
           setPushOnboardingClosed(true)
         }}
       />
