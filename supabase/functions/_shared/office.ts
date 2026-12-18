@@ -144,17 +144,35 @@ function slideNumber(name: string): number {
   return Number(name.match(/slide(\d+)\.xml$/)?.[1] ?? 0)
 }
 
+function slideText(xml: string): string[] {
+  const paragraphs = (xml.match(/<a:p[ >][\s\S]*?<\/a:p>/g) ?? [])
+    .map((p) => plain(runs(p, "a:t")))
+    .filter(Boolean)
+  if (paragraphs.length) return paragraphs
+  // Fallback: some shapes carry text outside the usual paragraph blocks.
+  const any = (xml.match(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g) ?? [])
+    .map((run) => plain(run.replace(/<[^>]*>/g, "")))
+    .filter(Boolean)
+  return any
+}
+
+function notesForSlide(entries: Record<string, Uint8Array>, n: number): string[] {
+  const xml = textOf(entries, `ppt/notesSlides/notesSlide${n}.xml`)
+  if (!xml) return []
+  return (xml.match(/<a:p[ >][\s\S]*?<\/a:p>/g) ?? [])
+    .map((p) => plain(runs(p, "a:t")))
+    .filter((line) => line && !/^\d+$/.test(line) && line !== "Notes")
+}
+
 function pptxText(entries: Record<string, Uint8Array>): string {
   return Object.keys(entries)
     .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
     .sort((a, b) => slideNumber(a) - slideNumber(b))
     .map((name) => {
-      const xml = textOf(entries, name)
-      const paragraphs = (xml.match(/<a:p>[\s\S]*?<\/a:p>/g) ?? [])
-        .map((p) => plain(runs(p, "a:t")))
-        .filter(Boolean)
-      // A slide with no text is a picture: nothing to quiz on.
-      return paragraphs.length ? `Slide ${slideNumber(name)}\n${paragraphs.join("\n")}` : ""
+      const n = slideNumber(name)
+      const paragraphs = [...slideText(textOf(entries, name)), ...notesForSlide(entries, n)]
+      // A slide with no text may still be a useful image; keep a marker so it is not "empty".
+      return paragraphs.length ? `Slide ${n}\n${paragraphs.join("\n")}` : ""
     })
     .filter(Boolean)
     .join("\n\n")
