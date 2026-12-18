@@ -8,7 +8,8 @@ import DeleteAccount from "@/components/ui/DeleteAccount"
 import NotificationSettings from "@/components/ui/NotificationSettings"
 import { useT } from "@/lib/i18n"
 
-const MAX_AVATAR_MB = 2
+// Phone cameras produce large photos; keep a cap, but allow real camera uploads.
+const MAX_AVATAR_MB = 10
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/)
