@@ -1,4 +1,4 @@
-import { Upload, Brain, Layers, Flame, Quote, BookOpen, AlertCircle, Sparkles, Trash2, Search, Play, Library, Pin, Plus, X, Check } from "lucide-react"
+import { Upload, Brain, Layers, Flame, Quote, BookOpen, AlertCircle, Sparkles, Trash2, Search, Play, Library, Pin, Plus, X, Check, MessageSquareHeart, Bell } from "lucide-react"
 import { getRandomQuote } from "@/lib/utils/quotes"
 import type { Navigate, Screen } from "@/App"
 import { useState, useEffect } from "react"
@@ -39,6 +39,13 @@ export default function Dashboard({
   const { t, locale } = useT()
   const streak = useStreak(user?.id)
   const [quote] = useState(() => getRandomQuote())
+  const [feedbackCardDismissed, setFeedbackCardDismissed] = useState(() => {
+    try { return localStorage.getItem("blyppo.feedback-card.dismissed") === "1" } catch { return false }
+  })
+  const dismissFeedbackCard = () => {
+    try { localStorage.setItem("blyppo.feedback-card.dismissed", "1" ) } catch { /* ignore */ }
+    setFeedbackCardDismissed(true)
+  }
   const [courses, setCourses] = useState<CourseWithCounts[]>([])
   const [loading, setLoading] = useState(true)
   const [retryingCourse, setRetryingCourse] = useState<{ id: string; type: "quiz" | "flashcard" } | null>(null)
@@ -473,6 +480,48 @@ export default function Dashboard({
           </div>
         )}
       </div>
+
+      {!feedbackCardDismissed && (
+        <div
+          className="mb-8 p-4 sm:p-5 rounded-2xl border border-spark/25 bg-spark/[0.06] flex flex-col sm:flex-row sm:items-center gap-3"
+          role="region"
+          aria-label={t("Your feedback matters")}
+        >
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-spark/15 text-spark">
+            <MessageSquareHeart size={18} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-white">{t("Your feedback matters")}</p>
+            <p className="text-xs text-white/55 mt-0.5">
+              {t("Tell us what you like or what to improve. It takes a minute.")}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap sm:shrink-0">
+            <button
+              onClick={() => { window.location.hash = "/feedback" }}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-spark/20 border border-spark/30 hover:bg-spark/30 transition-colors"
+            >
+              {t("Give my feedback")}
+            </button>
+            {typeof Notification === "undefined" || Notification.permission !== "granted" ? (
+              <button
+                onClick={() => onNavigate("profile")}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-white/80 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+              >
+                <Bell size={14} />
+                {t("Enable notifications")}
+              </button>
+            ) : null}
+            <button
+              onClick={dismissFeedbackCard}
+              aria-label={t("Dismiss")}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-white/55 hover:text-white hover:bg-white/5 transition-colors"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Quick play */}
       {playable && (
