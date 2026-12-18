@@ -17,6 +17,7 @@ import Profile from "@/pages/Profile"
 import NotificationsOnboarding from "@/pages/NotificationsOnboarding"
 import Sidebar from "@/components/layout/Sidebar"
 import AvatarMenu from "@/components/layout/AvatarMenu"
+import FeedbackDialog from "@/components/ui/FeedbackDialog"
 import { Logo, LogoMark } from "@/components/ui/Logo"
 
 export type Screen =
@@ -38,9 +39,10 @@ interface Route {
   courseId?: string
 }
 
-/** "#/quiz" → quiz. Anything else (no hash, landing anchors, auth callbacks) is the landing page. */
+/** "#/quiz" → quiz. "#/feedback" opens the feedback form (deep link from notifications). */
 function routeFromHash(): Route {
   const [name, courseId] = window.location.hash.replace(/^#\/?/, "").split("/")
+  if (name === "feedback") return { screen: "dashboard" }
   const screen = appScreens.find((s) => s === name)
   return screen ? { screen, courseId: courseId || undefined } : { screen: "landing" }
 }
@@ -104,6 +106,20 @@ function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [authView, setAuthView] = useState<"login" | "signup" | "forgot">("login")
   const [pushOnboardingClosed, setPushOnboardingClosed] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
+
+  // Deep link: a notification tap opens #/feedback → show the form, then land on dashboard.
+  useEffect(() => {
+    const openFromHash = () => {
+      if (window.location.hash.replace(/^#\/?/, "").split("/")[0] === "feedback") {
+        setFeedbackOpen(true)
+        window.location.hash = "/dashboard"
+      }
+    }
+    openFromHash()
+    window.addEventListener("hashchange", openFromHash)
+    return () => window.removeEventListener("hashchange", openFromHash)
+  }, [])
 
   if (loading) {
     return (
@@ -221,6 +237,13 @@ function AppContent() {
           )}
         </main>
       </div>
+
+      {feedbackOpen && (
+        <FeedbackDialog
+          target={{ kind: "general", page: "dashboard" }}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      )}
     </div>
   )
 }

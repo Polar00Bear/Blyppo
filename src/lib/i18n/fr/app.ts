@@ -18,6 +18,12 @@ const fr: Record<string, string> = {
   "Language": "Langue",
   "Log out": "Se déconnecter",
 
+  // Feedback callout (dashboard)
+  "Your feedback matters": "Ton avis compte",
+  "Tell us what you like or what to improve. It takes a minute.": "Dis-nous ce qui te plaît ou ce qu'on doit améliorer. Une minute suffit.",
+  "Give my feedback": "Donner mon avis",
+  "Dismiss": "Fermer",
+
   // Shared UI
   "Something went wrong": "Un problème est survenu",
   "Try again": "Réessayer",
