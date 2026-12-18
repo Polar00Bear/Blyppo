@@ -494,13 +494,13 @@ export default function Dashboard({
 
       {/* Stats (hidden until there is something to count) */}
       {courses.length > 0 && (
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mb-8">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-8">
           {[
             { label: "Courses", value: courses.length, color: "#A78BFA", icon: Library },
             { label: "Questions", value: totalQuizzes, color: "#22D3EE", icon: Brain },
             { label: "Flashcards", value: totalFlashcards, color: "#FFC83D", icon: Layers },
           ].map(({ label, value, color, icon: Icon }) => (
-            <div key={label} className="p-3 sm:p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 bg-white/[0.03] border border-white/[0.07]">
+            <div key={label} className="min-w-0 p-3 sm:p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 bg-white/[0.03] border border-white/[0.07]">
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                 style={{ background: color + "1A", color }}
@@ -509,7 +509,7 @@ export default function Dashboard({
               </div>
               <div className="min-w-0">
                 <p className="text-2xl font-black leading-none text-white">{value}</p>
-                <p className="text-[10px] sm:text-[11px] font-semibold mt-1 uppercase tracking-wider text-white/55 truncate">{t(label)}</p>
+                <p className="text-[10px] sm:text-[11px] font-semibold mt-1 uppercase tracking-wider text-white/55 leading-tight break-words">{t(label)}</p>
               </div>
             </div>
           ))}
@@ -574,8 +574,8 @@ export default function Dashboard({
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
               <h2 className="text-base font-bold">{t("Your courses")}</h2>
               {courses.length > 1 && (
-                <div className="flex items-center gap-2">
-                  <div className="relative">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="relative flex-1 sm:flex-none">
                     <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/55" />
                     <input
                       type="search"
@@ -583,14 +583,14 @@ export default function Dashboard({
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={t("Search courses")}
                       aria-label={t("Search courses")}
-                      className="w-44 sm:w-56 pl-8 pr-3 py-1.5 rounded-lg text-sm text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/55"
+                      className="w-full sm:w-56 pl-8 pr-3 py-2 sm:py-1.5 rounded-lg text-sm text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/55"
                     />
                   </div>
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as "recent" | "name")}
                     aria-label={t("Sort courses")}
-                    className="px-2.5 py-1.5 rounded-lg text-sm text-white/80 outline-none bg-[#1A1A23] border border-white/10 focus:border-[#7C5CFF]/50"
+                    className="min-w-0 max-w-[46%] sm:max-w-none px-2.5 py-2 sm:py-1.5 rounded-lg text-sm text-white/80 outline-none bg-[#1A1A23] border border-white/10 focus:border-[#7C5CFF]/50"
                   >
                     <option value="recent">{t("Most recent")}</option>
                     <option value="name">{t("Name (A-Z)")}</option>
@@ -631,21 +631,21 @@ export default function Dashboard({
 
             {selection.length > 0 && (
               <div className="mb-4 p-3 rounded-xl flex flex-wrap items-center gap-2 bg-white/[0.04] border border-white/10">
-                <span className="text-sm font-bold text-white">
+                <span className="text-sm font-bold text-white w-full sm:w-auto">
                   {t("{n} selected", { n: selection.length })}
                 </span>
-                <form onSubmit={bulkAddTag} className="flex items-center gap-1.5">
+                <form onSubmit={bulkAddTag} className="flex items-center gap-1.5 w-full sm:w-auto">
                   <input
                     value={bulkTagDraft}
                     onChange={(e) => setBulkTagDraft(e.target.value)}
                     maxLength={24}
                     placeholder={t("Add tag to selection")}
                     aria-label={t("Add tag to selection")}
-                    className="w-40 px-2.5 py-1 rounded-lg text-xs text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/45"
+                    className="min-w-0 flex-1 sm:w-40 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/45"
                   />
                   <button
                     type="submit"
-                    className="px-2.5 py-1 rounded-lg text-xs font-semibold text-white bg-brand hover:bg-brand-hover transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-brand hover:bg-brand-hover transition-colors shrink-0"
                   >
                     {t("Add tag")}
                   </button>

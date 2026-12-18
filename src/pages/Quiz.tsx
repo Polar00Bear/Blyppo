@@ -459,7 +459,7 @@ export default function Quiz({
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-spark/15 text-spark">
                 <Sparkles size={18} />
               </div>
-              <div className="flex-1 min-w-[12rem]">
+              <div className="flex-1 min-w-0">
                 <p className="font-bold text-white text-sm">
                   {unseen > 0 ? t("Want even more questions?") : t("You have played every question")}
                 </p>

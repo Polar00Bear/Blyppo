@@ -174,7 +174,7 @@ export default function Flashcards({
         <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-spark/15 text-spark">
           <Sparkles size={18} />
         </div>
-        <div className="flex-1 min-w-[11rem]">
+        <div className="flex-1 min-w-0">
           <p className="font-bold text-white text-sm">{t("Want more cards?")}</p>
           <p className="text-xs text-white/50 mt-0.5">
             {allCards.length === 1
