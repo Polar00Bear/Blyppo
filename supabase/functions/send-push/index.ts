@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import * as webpush from "jsr:@negrel/webpush@0.5.0"
 import { authenticate, handle, HttpError, json } from "../_shared/http.ts"
+import { isAllowedPushEndpoint } from "../_shared/push-endpoint.ts"
 
 // Sends one Web Push notification. Signed-in users can notify their own
 // devices; a broadcast to every subscriber needs an email in PUSH_ADMIN_EMAILS.
@@ -72,16 +73,21 @@ serve((req) =>
     const { data, error } = await query
     if (error) throw new Error(error.message)
     const rows = (data ?? []) as PushRow[]
+    const validRows = rows.filter((row) => isAllowedPushEndpoint(row.endpoint))
 
     const server = await applicationServer()
     const payload = JSON.stringify({ title, body: message, url: appPath(input.url) })
     const gone: string[] = []
     let sent = 0
-    let failed = 0
+    let failed = rows.length - validRows.length
+
+    rows
+      .filter((row) => !isAllowedPushEndpoint(row.endpoint))
+      .forEach((row) => console.error(`push subscription ${row.id} has an unsupported endpoint`))
 
     // Small batches keep the function inside the push services' rate limits.
-    for (let start = 0; start < rows.length; start += BATCH) {
-      const batch = rows.slice(start, start + BATCH)
+    for (let start = 0; start < validRows.length; start += BATCH) {
+      const batch = validRows.slice(start, start + BATCH)
       const results = await Promise.allSettled(
         batch.map(async (row) => {
           await server
